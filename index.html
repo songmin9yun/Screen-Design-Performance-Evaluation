@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UNITY ARCHIVE SYSTEM</title>
+    <style>
+      /* ================================================================
+   [1] 색상 변수 (다크모드 기본 / 라이트모드 토글)
+================================================================ */
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap");
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --tx: #cbd5e1;
+        --ac: #38bdf8;
+        --bd: #2d3f55;
+        --bg2: #162032;
+        --ok: #34d399;
+        --codetx: #7dd3fc;
+      }
+      body.light {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --tx: #334155;
+        --ac: #0284c7;
+        --bd: #cbd5e1;
+        --bg2: #e2e8f0;
+        --ok: #059669;
+        --codetx: #0369a1;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--tx);
+        font-family: "Noto Sans KR", sans-serif;
+        font-size: 14px;
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+      #w {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+
+      /* ================================================================
+   [2] 헤더
+================================================================ */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 1.3rem;
+      }
+      .hleft {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+      .logo {
+        color: var(--tx);
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+      }
+      body:not(.light) .logo {
+        color: #fff;
+      }
+      .badge {
+        font-size: 11px;
+        color: var(--ok);
+        background: #0d2b1f;
+        border: 1px solid #1a4532;
+        padding: 3px 9px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      body.light .badge {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+        animation: blink 1.5s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .hright {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .modebtn {
+        background: none;
+        border: 1px solid var(--bd);
+        color: var(--tx);
+        font-size: 12px;
+        padding: 5px 11px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .modebtn:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+      .login {
+        background: none;
+        border: 1px solid var(--ac);
+        color: var(--ac);
+        font-size: 12px;
+        padding: 5px 13px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .login:hover {
+        background: var(--ac);
+        color: var(--bg);
+      }
+
+      /* ================================================================
+   [3] 페이지 전환 / 홈 화면
+================================================================ */
+      .pg {
+        display: none;
+      }
+      .pg.on {
+        display: block;
+      }
+      .bc {
+        font-size: 11px;
+        color: #4a6078;
+        margin-bottom: 1rem;
+      }
+      .bc b {
+        color: var(--ac);
+      }
+      .hero {
+        text-align: center;
+        padding: 1.6rem 0 1.8rem;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 1.5rem;
+        position: relative;
+      }
+      .hero h1 {
+        font-size: 28px;
+        color: var(--tx);
+        margin: 0.4rem 0;
+      }
+      body:not(.light) .hero h1 {
+        color: #fff;
+      }
+      .hero p {
+        font-size: 12px;
+        color: #4a6078;
+      }
+      .htag {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: var(--ac);
+      }
+      .scan {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--ac), transparent);
+        animation: scan 3s linear infinite;
+      }
+      @keyframes scan {
+        0% {
+          opacity: 0;
+          transform: scaleX(0.3);
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .sl {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: var(--ac);
+        margin-bottom: 0.7rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+        margin-bottom: 1.5rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        padding: 1rem 1.1rem;
+        cursor: pointer;
+        transition: 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .card:hover {
+        border-color: var(--ac);
+        transform: translateY(-2px);
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--ac);
+        transform: scaleX(0);
+        transition: 0.2s;
+        transform-origin: left;
+      }
+      .card:hover::before {
+        transform: scaleX(1);
+      }
+      .cid {
+        font-size: 10px;
+        color: var(--ac);
+        letter-spacing: 1px;
+      }
+      .card b {
+        color: var(--tx);
+        display: block;
+        font-size: 16px;
+        margin: 0.3rem 0;
+      }
+      body:not(.light) .card b {
+        color: #fff;
+      }
+      .cdesc {
+        font-size: 11px;
+        color: #4a6078;
+      }
+      .box {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 1.2rem;
+      }
+      .sbox {
+        display: flex;
+        gap: 6px;
+      }
+      .sinput {
+        flex: 1;
+        background: var(--bg2);
+        border: 1px solid var(--bd);
+        color: var(--tx);
+        font-size: 13px;
+        padding: 7px 9px;
+        border-radius: 4px;
+        outline: none;
+        font-family: inherit;
+      }
+      .sbtn {
+        background: var(--ac);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 7px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .fav-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg2);
+        border: 1px solid var(--bd);
+        border-radius: 5px;
+        padding: 6px 9px;
+        margin-bottom: 5px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .fav-row:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+      .result-row {
+        padding: 4px 0;
+        border-bottom: 1px solid var(--bd);
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .result-row:hover {
+        color: var(--ac);
+      }
+      .phead {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.1rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--bd);
+      }
+      .ptitle {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--tx);
+      }
+      body:not(.light) .ptitle {
+        color: #fff;
+      }
+      .psub {
+        font-size: 12px;
+        color: #4a6078;
+      }
+      .favbtn {
+        background: none;
+        border: 1px solid var(--bd);
+        color: #4a6078;
+        font-size: 12px;
+        padding: 5px 11px;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .favbtn.on {
+        border-color: #eab308;
+        color: #eab308;
+        background: rgba(234, 179, 8, 0.1);
+      }
+
+      /* ================================================================
+   [4] 아코디언 메뉴 (중첩 가능)
+================================================================ */
+      .acc {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        margin-bottom: 0.7rem;
+        overflow: hidden;
+      }
+      .head {
+        background: var(--card);
+        padding: 0.8rem 1rem;
+        color: var(--tx);
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      body:not(.light) .head {
+        color: #fff;
+      }
+      .head:hover {
+        filter: brightness(1.15);
+      }
+      .head-title {
+        flex: 1;
+        outline: none;
+        cursor: text;
+      }
+      .head-title:focus {
+        background: var(--bg2);
+        border-radius: 3px;
+        padding: 1px 3px;
+      }
+      .head-btns {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .arrow {
+        color: var(--ac);
+        transition: transform 0.25s;
+        cursor: pointer;
+        padding: 2px 4px;
+      }
+      .acc.open > .head .arrow {
+        transform: rotate(180deg);
+      }
+      .delbtn {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 2px 6px;
+        line-height: 1;
+        border-radius: 3px;
+        transition: 0.15s;
+      }
+      .delbtn:hover {
+        color: #fff;
+        background: #ef4444;
+        transform: scale(1.1);
+      }
+      .body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+        background: var(--bg2);
+      }
+      .acc.open > .body {
+        max-height: 3000px;
+      }
+      .body-in {
+        padding: 0.8rem 1rem;
+        font-size: 12px;
+        line-height: 1.75;
+      }
+      .sub-list {
+        margin: 0.7rem 0 0 0.9rem;
+        padding-left: 0.7rem;
+        border-left: 2px dashed var(--bd);
+      }
+      .sub-list .acc {
+        margin-bottom: 0.5rem;
+      }
+      .addbtn {
+        width: 100%;
+        border: 1px dashed var(--bd);
+        background: none;
+        color: var(--ac);
+        padding: 0.6rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-bottom: 0.8rem;
+        font-family: inherit;
+      }
+      .addbtn:hover {
+        border-color: var(--ac);
+        background: var(--bg2);
+      }
+      .addsub {
+        width: 100%;
+        border: 1px dashed var(--bd);
+        background: none;
+        color: var(--ac);
+        padding: 0.45rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 11px;
+        margin-top: 0.6rem;
+        font-family: inherit;
+      }
+      .addsub:hover {
+        border-color: var(--ac);
+        background: var(--bg2);
+      }
+
+      /* ================================================================
+   [5] 내용 수정 (contenteditable)
+================================================================ */
+      [contenteditable="true"] {
+        cursor: text;
+        border-radius: 3px;
+      }
+      [contenteditable="true"]:focus {
+        outline: 1px solid var(--ac);
+        background: var(--bg2);
+        padding: 1px 3px;
+      }
+      .hl1 {
+        background: rgba(56, 189, 248, 0.25);
+        color: var(--ac);
+        border-radius: 3px;
+        padding: 1px 3px;
+      }
+      .hl2 {
+        background: rgba(234, 179, 8, 0.25);
+        color: #eab308;
+        border-radius: 3px;
+        padding: 1px 3px;
+      }
+
+      /* ================================================================
+   [6] 체크리스트
+================================================================ */
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        margin: 0.6rem 0;
+        font-size: 12px;
+      }
+      .cbox {
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--bd);
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        background: var(--bg);
+      }
+      .chk.done .cbox {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .chk.done span {
+        color: #4a6078;
+        text-decoration: line-through;
+      }
+
+      /* ================================================================
+   [7] 코드 박스 + 복사/확인 버튼
+================================================================ */
+      .codelabel {
+        font-size: 10px;
+        color: var(--ac);
+        letter-spacing: 1px;
+        margin: 0.6rem 0 0.3rem;
+      }
+      .cwrap {
+        position: relative;
+        margin: 0.3rem 0;
+      }
+      .codebox {
+        background: var(--bg);
+        border: 1px solid var(--bd);
+        border-radius: 5px;
+        padding: 0.8rem 0.9rem;
+        padding-right: 60px;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        color: var(--codetx);
+        white-space: pre-wrap;
+        line-height: 1.6;
+        min-height: 50px;
+      }
+      .copybtn {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        color: #4a6078;
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      .copybtn:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+      .copybtn.ok {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .checkbtn {
+        background: var(--ac);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 5px 13px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 0.5rem;
+      }
+      .checkbtn:hover {
+        opacity: 0.85;
+      }
+      .checkmsg {
+        font-size: 11px;
+        color: var(--ok);
+        margin-top: 0.3rem;
+        min-height: 13px;
+      }
+
+      .memo {
+        width: 100%;
+        background: var(--bg2);
+        border: 1px solid var(--bd);
+        color: var(--tx);
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 5px;
+        margin-top: 1rem;
+        min-height: 75px;
+        font-family: inherit;
+        resize: vertical;
+      }
+      .memo:focus {
+        border-color: var(--ac);
+        outline: none;
+      }
+      .savebtn {
+        background: var(--ac);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 6px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 0.4rem;
+      }
+      .savemsg {
+        font-size: 11px;
+        color: var(--ok);
+        margin-top: 0.3rem;
+        min-height: 13px;
+      }
+
+      .tip {
+        display: none;
+        position: fixed;
+        background: var(--card);
+        border: 1px solid var(--ac);
+        border-radius: 5px;
+        padding: 3px;
+        z-index: 99;
+        gap: 3px;
+      }
+      .tip.show {
+        display: flex;
+      }
+      .tip button {
+        border: none;
+        background: none;
+        color: var(--tx);
+        cursor: pointer;
+        padding: 3px 7px;
+        font-size: 13px;
+      }
+
+      .homebtn {
+        margin-top: 1.5rem;
+        border: 1px solid var(--bd);
+        background: none;
+        color: var(--tx);
+        font-size: 12px;
+        padding: 7px 18px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .homebtn:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tip" id="tip">
+      <button onclick="setColor(1)">🔵</button>
+      <button onclick="setColor(2)">🟡</button>
+    </div>
+
+    <div id="w">
+      <header>
+        <div class="hleft">
+          <span class="logo" onclick="show('home')">UNITY ARCHIVE SYSTEM</span>
+          <span class="badge"><span class="dot"></span>STATUS : ONLINE</span>
+        </div>
+        <div class="hright">
+          <button class="modebtn" id="modebtn" onclick="toggleMode()">
+            ☀ 라이트모드
+          </button>
+          <button class="login" onclick="alert('준비중입니다')">⊙ LOGIN</button>
+        </div>
+      </header>
+
+      <!-- 페이지: HOME -->
+      <div id="home" class="pg on">
+        <div class="bc">ROOT / <b>HOME</b></div>
+        <div class="hero">
+          <div class="htag">DIGITAL LEARNING ARCHIVE</div>
+          <h1>UNITY ARCHIVE SYSTEM</h1>
+          <p>유니티 학습 데이터베이스 · C# &amp; UNITY ENGINE</p>
+          <div class="scan"></div>
+        </div>
+        <div class="sl">[ DATA MODULES ]</div>
+        <div class="grid">
+          <div class="card" onclick="show('d1')">
+            <div class="cid">DATA-01</div>
+            <b>C# BASIC</b>
+            <div class="cdesc">변수·자료형·조건문 등</div>
+          </div>
+          <div class="card" onclick="show('d2')">
+            <div class="cid">DATA-02</div>
+            <b>UNITY CORE</b>
+            <div class="cdesc">GameObject·생명주기</div>
+          </div>
+          <div class="card" onclick="show('d3')">
+            <div class="cid">DATA-03</div>
+            <b>NAMING RULE</b>
+            <div class="cdesc">파스칼·카멜 케이스</div>
+          </div>
+          <div class="card" onclick="show('d4')">
+            <div class="cid">DATA-04</div>
+            <b>EXAMPLE CODE</b>
+            <div class="cdesc">점프·싱글톤 패턴</div>
+          </div>
+        </div>
+        <div class="sl">[ SEARCH ]</div>
+        <div class="box">
+          <div class="sbox">
+            <input
+              class="sinput"
+              id="q"
+              placeholder="검색어 입력..."
+              onkeydown="if (event.key === 'Enter') search();"
+            />
+            <button class="sbtn" onclick="search()">SCAN</button>
+          </div>
+          <div id="result" style="margin-top: 0.5rem"></div>
+        </div>
+        <div class="sl">[ ★ FAVORITES ]</div>
+        <div class="box"><div id="favlist"></div></div>
+      </div>
+
+      <!-- DATA-01~04: 아코디언이 들어갈 자리만 비워두고, 실제 내용은 JS가 state 기반으로 그림 -->
+      <div id="d1" class="pg">
+        <div class="bc">ROOT / HOME / <b>DATA-01</b></div>
+        <div class="phead">
+          <div>
+            <div class="ptitle">C# BASIC</div>
+            <div class="psub">C# 기초 문법 학습 자료</div>
+          </div>
+          <button class="favbtn" id="fav-d1" onclick="toggleFav('d1')">
+            ☆ 즐겨찾기
+          </button>
+        </div>
+        <button class="addbtn" onclick="addTopLevel('d1')">
+          + 새 항목 추가
+        </button>
+        <div class="acc-list" id="list-d1"></div>
+        <textarea
+          class="memo"
+          id="memo-d1"
+          placeholder="C# 기초 메모..."
+        ></textarea>
+        <button class="savebtn" onclick="saveMemo('d1')">저장</button>
+        <div class="savemsg" id="msg-d1"></div>
+        <button class="homebtn" onclick="show('home')">← HOME으로</button>
+      </div>
+
+      <div id="d2" class="pg">
+        <div class="bc">ROOT / HOME / <b>DATA-02</b></div>
+        <div class="phead">
+          <div>
+            <div class="ptitle">UNITY CORE</div>
+            <div class="psub">유니티 핵심 구조 학습 자료</div>
+          </div>
+          <button class="favbtn" id="fav-d2" onclick="toggleFav('d2')">
+            ☆ 즐겨찾기
+          </button>
+        </div>
+        <button class="addbtn" onclick="addTopLevel('d2')">
+          + 새 항목 추가
+        </button>
+        <div class="acc-list" id="list-d2"></div>
+        <textarea
+          class="memo"
+          id="memo-d2"
+          placeholder="Unity Core 메모..."
+        ></textarea>
+        <button class="savebtn" onclick="saveMemo('d2')">저장</button>
+        <div class="savemsg" id="msg-d2"></div>
+        <button class="homebtn" onclick="show('home')">← HOME으로</button>
+      </div>
+
+      <div id="d3" class="pg">
+        <div class="bc">ROOT / HOME / <b>DATA-03</b></div>
+        <div class="phead">
+          <div>
+            <div class="ptitle">NAMING RULE</div>
+            <div class="psub">코딩 네이밍 컨벤션</div>
+          </div>
+          <button class="favbtn" id="fav-d3" onclick="toggleFav('d3')">
+            ☆ 즐겨찾기
+          </button>
+        </div>
+        <button class="addbtn" onclick="addTopLevel('d3')">
+          + 새 항목 추가
+        </button>
+        <div class="acc-list" id="list-d3"></div>
+        <textarea
+          class="memo"
+          id="memo-d3"
+          placeholder="네이밍 규칙 메모..."
+        ></textarea>
+        <button class="savebtn" onclick="saveMemo('d3')">저장</button>
+        <div class="savemsg" id="msg-d3"></div>
+        <button class="homebtn" onclick="show('home')">← HOME으로</button>
+      </div>
+
+      <div id="d4" class="pg">
+        <div class="bc">ROOT / HOME / <b>DATA-04</b></div>
+        <div class="phead">
+          <div>
+            <div class="ptitle">EXAMPLE CODE</div>
+            <div class="psub">자주 쓰는 유니티 코드 예시</div>
+          </div>
+          <button class="favbtn" id="fav-d4" onclick="toggleFav('d4')">
+            ☆ 즐겨찾기
+          </button>
+        </div>
+        <button class="addbtn" onclick="addTopLevel('d4')">
+          + 새 항목 추가
+        </button>
+        <div class="acc-list" id="list-d4"></div>
+        <textarea
+          class="memo"
+          id="memo-d4"
+          placeholder="코드 예시 메모..."
+        ></textarea>
+        <button class="savebtn" onclick="saveMemo('d4')">저장</button>
+        <div class="savemsg" id="msg-d4"></div>
+        <button class="homebtn" onclick="show('home')">← HOME으로</button>
+      </div>
+    </div>
+    <!-- /#w -->
+
+    <script>
+      /* ================================================================
+   ░░░ 설계 변경 안내 ░░░
+   이전 버전은 "화면(DOM)에 그려진 HTML을 다시 읽어서" 저장하는 방식이었음.
+   → 중첩 구조에서 어디까지가 내 자식이고 어디부터가 손자인지 DOM에서
+     다시 구분하는 과정(:scope 선택자)이 불안정해서, 삭제가 가끔 실패하거나
+     엉뚱한 데이터가 저장되는 문제가 있었음.
+
+   이번 버전은 "데이터(state, 자바스크립트 배열/객체)가 항상 진실의 원천"이고,
+   화면은 그 데이터를 보고 매번 새로 그리기만 하는 방식으로 바꿈.
+   - 추가/삭제/체크 모두 먼저 state(배열)를 조작 → 그 다음 render()로 화면을 다시 그림
+   - 삭제는 그냥 "배열에서 그 항목을 빼는 것"이라서 실패할 수가 없음 (훨씬 안전)
+   - 이 방식을 '단방향 데이터 흐름'이라고 부름: state 변경 → 화면 다시 그리기
+================================================================ */
+
+      /* ================================================================
+   [A] 다크/라이트 모드 토글
+================================================================ */
+      function toggleMode() {
+        const isLight = document.body.classList.toggle("light");
+        document.getElementById("modebtn").textContent = isLight
+          ? "🌙 다크모드"
+          : "☀ 라이트모드";
+        localStorage.setItem("mode", isLight ? "light" : "dark");
+      }
+      if (localStorage.getItem("mode") === "light")
+        document.body.classList.add("light");
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("modebtn").textContent =
+          document.body.classList.contains("light")
+            ? "🌙 다크모드"
+            : "☀ 라이트모드";
+      });
+
+      /* ================================================================
+   [B] 기본 데이터 (각 항목은 고유 id를 가짐 - 이 id로 삭제 대상을 정확히 찾음)
+   - id는 'd1-1', 'd1-1-1' 처럼 "페이지-부모번호-자식번호" 형태로 만들어서
+     항상 고유하게 유지함 (genId 함수가 자동 생성)
+================================================================ */
+      let idCounter = 0;
+      function genId() {
+        idCounter++;
+        return "item" + idCounter;
+      }
+
+      // 화면에 보일 데이터 전체를 담는 객체. 페이지별로 최상위 아코디언 배열을 가짐.
+      let STATE = {};
+
+      function buildDefaultData() {
+        return {
+          d1: [
+            mkItem(
+              "변수 (Variable)",
+              "데이터를 저장하는 메모리 공간. int, float, string, bool 등으로 선언한다.",
+              "int score = 100;\nfloat speed = 3.5f;",
+              ["변수 선언 방법 이해"],
+              [
+                mkItem(
+                  "int (정수형)",
+                  "소수점 없는 정수를 저장. 4바이트 크기.",
+                  "int hp = 100;",
+                  [],
+                  [],
+                ),
+                mkItem(
+                  "float (실수형)",
+                  "소수점이 있는 실수를 저장. 끝에 f를 꼭 붙인다.",
+                  "float speed = 3.5f;",
+                  [],
+                  [],
+                ),
+              ],
+            ),
+            mkItem(
+              "자료형 (Data Type)",
+              "int(정수), float(실수), bool(참거짓), string(문자열). float엔 f를 붙인다.",
+              "float hp = 100f;\nbool isAlive = true;",
+              ["자료형 종류 암기"],
+              [],
+            ),
+            mkItem(
+              "조건문 (Conditional)",
+              "if / else if / else로 분기 처리한다.",
+              "if(hp <= 0){\n  Die();\n}",
+              ["조건문 작성 연습"],
+              [],
+            ),
+            mkItem(
+              "반복문 (Loop)",
+              "for, while, foreach 세 가지가 있다.",
+              "for(int i=0;i<5;i++){\n  Debug.Log(i);\n}",
+              ["반복문 작성 연습"],
+              [],
+            ),
+            mkItem(
+              "함수 (Method)",
+              "반환타입 + 메서드명 + 매개변수로 구성. void는 반환값이 없다.",
+              "void TakeDamage(int dmg){\n  hp -= dmg;\n}",
+              ["함수 작성 연습"],
+              [],
+            ),
+          ],
+          d2: [
+            mkItem(
+              "GameObject / Component",
+              "씬의 모든 오브젝트 기본 단위가 GameObject. Component(기능 단위)를 부착해서 동작을 추가한다.",
+              "GetComponent<Rigidbody>();",
+              ["GameObject 개념 이해"],
+              [],
+            ),
+            mkItem(
+              "Transform",
+              "위치·회전·크기를 담당. 모든 GameObject에 기본 포함.",
+              "transform.position = Vector3.zero;",
+              ["Transform 속성 이해"],
+              [],
+            ),
+            mkItem(
+              "생명주기 함수",
+              "Awake → Start → Update 순서로 실행된다.",
+              "void Awake()  { /* 자기 초기화 */ }\nvoid Start()  { /* 타 오브젝트 연동 */ }\nvoid Update() { /* 매 프레임 실행 */ }",
+              ["생명주기 순서 암기"],
+              [
+                mkItem(
+                  "Awake()",
+                  "스크립트가 생성될 때 가장 먼저 1회 호출.",
+                  "void Awake(){ rb = GetComponent<Rigidbody>(); }",
+                  [],
+                  [],
+                ),
+                mkItem(
+                  "Update()",
+                  "매 프레임마다 반복 호출.",
+                  "void Update(){ /* 입력 처리 등 */ }",
+                  [],
+                  [],
+                ),
+              ],
+            ),
+          ],
+          d3: [
+            mkItem(
+              "파스칼 케이스 (PascalCase)",
+              "각 단어 첫 글자를 대문자로. 클래스명·메서드명에 사용.",
+              "public class PlayerController { }\nvoid GetScore() { }",
+              ["파스칼 케이스 적용 대상 암기"],
+              [],
+            ),
+            mkItem(
+              "카멜 케이스 (camelCase)",
+              "첫 단어는 소문자, 이후 단어 첫 글자는 대문자. 변수·매개변수에 사용.",
+              "float playerSpeed;\nbool isAlive;",
+              ["카멜 케이스 적용 대상 암기"],
+              [],
+            ),
+          ],
+          d4: [
+            mkItem(
+              "🎮 점프 코드",
+              "isGrounded 변수로 바닥에 있을 때만 점프되게 해서 이중 점프를 막는다.",
+              "if(Input.GetKeyDown(KeyCode.Space) && isGrounded){\n  rb.AddForce(Vector3.up*jumpForce, ForceMode.Impulse);\n  isGrounded=false;\n}",
+              ["점프 로직 이해"],
+              [],
+            ),
+            mkItem(
+              "⚙️ 싱글톤 패턴",
+              "씬 전체에서 단 하나만 존재해야 하는 매니저 클래스에 사용.",
+              "public static GameManager Instance;\nvoid Awake(){\n  if(Instance!=null){Destroy(gameObject);return;}\n  Instance=this;\n}",
+              ["싱글톤 개념 이해"],
+              [],
+            ),
+          ],
+        };
+      }
+      // 아코디언 데이터 객체를 만드는 헬퍼 함수 (id 자동 부여)
+      function mkItem(title, text, code, chkLabels, children) {
+        return {
+          id: genId(),
+          title,
+          text,
+          code,
+          chk: chkLabels.map((label) => ({ label, done: false })),
+          children, // children도 같은 형태의 객체 배열 (재귀 구조)
+          open: false,
+        };
+      }
+
+      /* ================================================================
+   [C] state 저장 / 불러오기 (localStorage)
+================================================================ */
+      function loadState() {
+        const saved = localStorage.getItem("archive-state");
+        if (saved) {
+          STATE = JSON.parse(saved);
+          // 기존 저장 데이터에서 idCounter가 겹치지 않도록, 가장 큰 숫자보다 크게 맞춰줌
+          let maxNum = 0;
+          JSON.stringify(STATE).replace(/item(\d+)/g, (m, n) => {
+            maxNum = Math.max(maxNum, +n);
+          });
+          idCounter = maxNum;
+        } else {
+          STATE = buildDefaultData();
+        }
+      }
+      function persist() {
+        localStorage.setItem("archive-state", JSON.stringify(STATE));
+      }
+
+      /* ================================================================
+   [D] 트리(중첩 배열) 탐색 도우미 함수
+   - findAndRemove: 주어진 id를 가진 항목을 트리 전체에서 찾아 "제거"함
+     재귀적으로 children 안까지 다 뒤져서, 어느 깊이에 있든 찾아서 지워줌
+   - findItem: 주어진 id를 가진 항목 객체 자체를 찾아서 반환 (수정용)
+================================================================ */
+      function findAndRemove(list, targetId) {
+        // list(배열) 안에서 targetId와 일치하는 항목의 인덱스를 찾음
+        const idx = list.findIndex((it) => it.id === targetId);
+        if (idx !== -1) {
+          list.splice(idx, 1); // 찾았으면 배열에서 바로 제거 (자식 데이터까지 통째로 같이 사라짐)
+          return true;
+        }
+        // 이 레벨에 없으면, 각 항목의 children 안에서 재귀적으로 더 찾아봄
+        for (const it of list) {
+          if (findAndRemove(it.children, targetId)) return true;
+        }
+        return false; // 끝까지 못 찾음
+      }
+      function findItem(list, targetId) {
+        for (const it of list) {
+          if (it.id === targetId) return it;
+          const found = findItem(it.children, targetId);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      /* ================================================================
+   [E] 화면 렌더링 (state → HTML)
+   - renderPage(pageId): 그 페이지의 최상위 아코디언 배열을 받아 HTML 문자열로 변환 후 그려넣음
+   - renderItem(item): 아코디언 1개(+ 그 자식들 재귀)를 HTML 문자열로 변환
+================================================================ */
+      function renderPage(pageId) {
+        const list = document.getElementById("list-" + pageId);
+        list.innerHTML = STATE[pageId]
+          .map((item) => renderItem(item, pageId))
+          .join("");
+      }
+
+      function renderItem(item, pageId) {
+        const chkHtml = item.chk
+          .map(
+            (c) =>
+              `<label class="chk ${c.done ? "done" : ""}" onclick="toggleChk('${pageId}','${item.id}','${c.label.replace(/'/g, "\\'")}')">
+       <span class="cbox">✓</span><span>${c.label}</span>
+     </label>`,
+          )
+          .join("");
+
+        // children도 각각 renderItem을 재귀 호출해서 만든 뒤, sub-list 안에 이어붙임
+        const childrenHtml = item.children
+          .map((child) => renderItem(child, pageId))
+          .join("");
+
+        return `
+    <div class="acc ${item.open ? "open" : ""}" data-id="${item.id}">
+      <div class="head">
+        <span class="head-title" contenteditable="true"
+          onblur="updateField('${pageId}','${item.id}','title',this.innerText)">${item.title}</span>
+        <div class="head-btns">
+          <span class="arrow" onclick="toggleOpen('${pageId}','${item.id}')">▾</span>
+          <button class="delbtn" onclick="event.stopPropagation(); requestDelete('${pageId}','${item.id}')" title="삭제">✕</button>
+        </div>
+      </div>
+      <div class="body"><div class="body-in">
+
+        <div class="acc-text" contenteditable="true"
+          onblur="updateField('${pageId}','${item.id}','text',this.innerText)">${item.text}</div>
+        <button class="checkbtn" onclick="confirmSave('${pageId}', this)">확인</button>
+        <div class="checkmsg"></div>
+
+        <div class="codelabel">[ CODE ]</div>
+        <div class="cwrap">
+          <button class="copybtn" onclick="copyCode(this)">복사</button>
+          <div class="codebox" contenteditable="true"
+            onblur="updateField('${pageId}','${item.id}','code',this.innerText)">${item.code}</div>
+        </div>
+        <button class="checkbtn" onclick="confirmSave('${pageId}', this)">확인</button>
+        <div class="checkmsg"></div>
+
+        <div class="checklist">${chkHtml}</div>
+
+        <div class="sub-list">${childrenHtml}</div>
+        <button class="addsub" onclick="addChild('${pageId}','${item.id}')">+ 하위 항목 추가</button>
+
+      </div></div>
+    </div>
+  `;
+      }
+
+      /* ================================================================
+   [F] 사용자 액션 함수들
+   - 모든 함수는 "① state(STATE 객체)를 먼저 바꾸고 → ② persist()로 저장 → ③ renderPage()로 화면 다시 그리기"
+     순서를 동일하게 반복함. 이 패턴 덕분에 화면과 데이터가 항상 일치함.
+================================================================ */
+
+      // 페이지 최상단 [+ 새 항목 추가]
+      function addTopLevel(pageId) {
+        const newItem = mkItem(
+          "새 항목",
+          "내용을 입력하세요",
+          "// 코드를 입력하세요",
+          [],
+          [],
+        );
+        newItem.open = true; // 추가 직후 펼쳐진 상태로 보여주기
+        STATE[pageId].push(newItem);
+        persist();
+        renderPage(pageId);
+      }
+
+      // 아코디언 내부 [+ 하위 항목 추가]
+      function addChild(pageId, parentId) {
+        const parent = findItem(STATE[pageId], parentId);
+        if (!parent) return;
+        const newItem = mkItem(
+          "새 하위 항목",
+          "내용을 입력하세요",
+          "// 코드를 입력하세요",
+          [],
+          [],
+        );
+        newItem.open = true;
+        parent.children.push(newItem);
+        parent.open = true; // 부모도 펼쳐서 방금 추가한 게 바로 보이게
+        persist();
+        renderPage(pageId);
+      }
+
+      // ✕ 삭제 버튼: 클릭 즉시 findAndRemove로 트리에서 완전히 제거
+      // (이전 버전은 confirm() 확인창을 거쳤는데, 일부 환경(임베디드 iframe 등)에서
+      //  confirm()이 자동으로 취소 처리되어 삭제가 전혀 동작하지 않는 문제가 있었음.
+      //  그래서 확인창 없이 바로 삭제하는 방식으로 변경함.)
+      function requestDelete(pageId, itemId) {
+        const removed = findAndRemove(STATE[pageId], itemId);
+        if (!removed) {
+          console.warn("삭제 대상을 찾지 못함:", pageId, itemId);
+          return;
+        }
+        persist();
+        renderPage(pageId);
+      }
+
+      // 화살표 클릭: 펼침/접힘 상태(open)를 state에 기록 후 다시 그림
+      function toggleOpen(pageId, itemId) {
+        const item = findItem(STATE[pageId], itemId);
+        if (!item) return;
+        item.open = !item.open;
+        persist();
+        renderPage(pageId);
+      }
+
+      // 제목/내용/코드 글자 수정 후 포커스가 빠져나갈 때(onblur) state에 반영
+      function updateField(pageId, itemId, field, value) {
+        const item = findItem(STATE[pageId], itemId);
+        if (!item) return;
+        item[field] = value;
+        persist();
+        // 여기서는 renderPage()를 호출하지 않음 — 다시 그리면 입력 중이던 포커스가 끊기기 때문.
+        // 대신 다음에 다른 액션(추가/삭제 등)이 일어날 때 자연스럽게 최신 값으로 다시 그려짐.
+      }
+
+      // 체크박스 토글
+      function toggleChk(pageId, itemId, label) {
+        const item = findItem(STATE[pageId], itemId);
+        if (!item) return;
+        const chk = item.chk.find((c) => c.label === label);
+        if (chk) chk.done = !chk.done;
+        persist();
+        renderPage(pageId);
+      }
+
+      // 확인 버튼: 지금 state는 이미 onblur로 최신화되어 있으므로, 저장 표시만 띄워줌
+      function confirmSave(pageId, btn) {
+        persist(); // 안전하게 한 번 더 저장
+        const msg = btn.nextElementSibling;
+        msg.textContent = "✔ 저장됨";
+        setTimeout(() => (msg.textContent = ""), 1500);
+      }
+
+      /* ================================================================
+   [G] 코드 복사
+================================================================ */
+      function copyCode(btn) {
+        const code = btn.nextElementSibling.innerText;
+        navigator.clipboard.writeText(code);
+        btn.textContent = "✓완료";
+        btn.classList.add("ok");
+        setTimeout(() => {
+          btn.textContent = "복사";
+          btn.classList.remove("ok");
+        }, 1500);
+      }
+
+      /* ================================================================
+   [H] 메모 저장 / 복원 (페이지 하단 자유메모, 아코디언과 별개)
+================================================================ */
+      function saveMemo(pageId) {
+        const text = document.getElementById("memo-" + pageId).value;
+        localStorage.setItem("memo-" + pageId, text);
+        const msg = document.getElementById("msg-" + pageId);
+        msg.textContent = "✔ 저장됨";
+        setTimeout(() => (msg.textContent = ""), 2000);
+      }
+      function loadMemos() {
+        ["d1", "d2", "d3", "d4"].forEach((id) => {
+          const saved = localStorage.getItem("memo-" + id);
+          if (saved) document.getElementById("memo-" + id).value = saved;
+        });
+      }
+
+      /* ================================================================
+   [I] 페이지 전환
+================================================================ */
+      function show(id) {
+        document
+          .querySelectorAll(".pg")
+          .forEach((p) => p.classList.remove("on"));
+        document.getElementById(id).classList.add("on");
+        window.scrollTo(0, 0);
+        if (id === "home") renderFav();
+      }
+
+      /* ================================================================
+   [J] 즐겨찾기
+================================================================ */
+      function getFav() {
+        return JSON.parse(localStorage.getItem("fav") || "[]");
+      }
+      function toggleFav(id) {
+        let list = getFav();
+        list = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+        localStorage.setItem("fav", JSON.stringify(list));
+        document
+          .getElementById("fav-" + id)
+          .classList.toggle("on", list.includes(id));
+      }
+      function renderFav() {
+        const list = getFav();
+        const box = document.getElementById("favlist");
+        box.innerHTML = list.length
+          ? list
+              .map(
+                (id) =>
+                  `<div class="fav-row" onclick="show('${id}')"><span>★ ${id.toUpperCase()}</span></div>`,
+              )
+              .join("")
+          : '<span style="font-size:12px;color:#4A6078">즐겨찾기가 없습니다.</span>';
+      }
+      function initFavButtons() {
+        ["d1", "d2", "d3", "d4"].forEach((id) => {
+          if (getFav().includes(id))
+            document.getElementById("fav-" + id).classList.add("on");
+        });
+      }
+
+      /* ================================================================
+   [K] 검색
+================================================================ */
+      const SEARCH_DATA = [
+        { word: "변수", page: "d1" },
+        { word: "자료형", page: "d1" },
+        { word: "조건문", page: "d1" },
+        { word: "반복문", page: "d1" },
+        { word: "함수", page: "d1" },
+        { word: "GameObject", page: "d2" },
+        { word: "Transform", page: "d2" },
+        { word: "생명주기", page: "d2" },
+        { word: "파스칼", page: "d3" },
+        { word: "카멜", page: "d3" },
+        { word: "점프", page: "d4" },
+        { word: "싱글톤", page: "d4" },
+      ];
+      function search() {
+        const keyword = document.getElementById("q").value.trim().toLowerCase();
+        const box = document.getElementById("result");
+        if (!keyword) {
+          box.innerHTML = "";
+          return;
+        }
+        const found = SEARCH_DATA.filter((item) =>
+          item.word.toLowerCase().includes(keyword),
+        );
+        box.innerHTML = found.length
+          ? found
+              .map(
+                (item) =>
+                  `<div class="result-row" onclick="show('${item.page}')">${item.word}</div>`,
+              )
+              .join("")
+          : '<div style="font-size:12px;color:#4A6078">검색 결과가 없습니다.</div>';
+      }
+
+      /* ================================================================
+   [L] 글자 강조
+================================================================ */
+      let savedSelection = null;
+      document.addEventListener("mouseup", () => {
+        const sel = window.getSelection();
+        if (sel.toString().length > 0) {
+          savedSelection = sel.getRangeAt(0);
+          const rect = savedSelection.getBoundingClientRect();
+          const tip = document.getElementById("tip");
+          tip.style.left = rect.left + "px";
+          tip.style.top = rect.top + window.scrollY - 35 + "px";
+          tip.classList.add("show");
+        }
+      });
+      function setColor(type) {
+        if (!savedSelection) return;
+        const span = document.createElement("span");
+        span.className = type === 1 ? "hl1" : "hl2";
+        try {
+          savedSelection.surroundContents(span);
+        } catch (e) {}
+        document.getElementById("tip").classList.remove("show");
+      }
+
+      /* ================================================================
+   [M] 초기 실행
+================================================================ */
+      loadState();
+      ["d1", "d2", "d3", "d4"].forEach(renderPage);
+      loadMemos();
+      initFavButtons();
+    </script>
+  </body>
+</html>
